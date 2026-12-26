@@ -36,6 +36,7 @@
   .kpi .hint{font-size:11.5px;color:var(--dim);margin-top:2px}
 
   .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px}
+  .card svg{display:block;width:100%;max-width:380px;margin:0 auto}
   .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12px;color:var(--muted)}
   .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
 
@@ -1050,10 +1051,10 @@ let barsSvg = "";
 STATUSES.forEach((s, i) => {
   const v = n(s.key);
   const y = i * 24 + 4;
-  const bw = Math.round((v / maxBar) * 196);
+  const bw = Math.round((v / maxBar) * 168);
   barsSvg += '<text x="0" y="' + (y + 13) + '" fill="#9aa4b2" font-size="11.5" font-family="inherit">' + s.label + '</text>';
   barsSvg += '<rect x="118" y="' + y + '" width="' + Math.max(v ? 3 : 0, bw) + '" height="16" rx="5" fill="' + s.color + '"></rect>';
-  barsSvg += '<text x="316" y="' + (y + 13) + '" fill="#eef1f5" font-size="12" font-weight="700" text-anchor="end" font-family="inherit">' + v + '</text>';
+  barsSvg += '<text x="318" y="' + (y + 13) + '" fill="#eef1f5" font-size="12" font-weight="700" text-anchor="end" font-family="inherit">' + v + '</text>';
 });
 document.getElementById("bars").innerHTML = barsSvg;
 document.getElementById("legend").innerHTML = STATUSES.map((s) => '<span><i style="background:' + s.color + '"></i>' + s.label + '</span>').join("");
