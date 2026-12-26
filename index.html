@@ -48,10 +48,10 @@
   li.row .f{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
   .pill{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
   .pill.sent{color:var(--blue);background:rgba(124,158,255,.10);border-color:rgba(124,158,255,.32)}
-  .pill.reply{color:var(--violet);background:rgba(180,140,242,.10);border-color:rgba(180,140,242,.32)}
+  .pill.reply,.pill.discussion{color:var(--violet);background:rgba(180,140,242,.10);border-color:rgba(180,140,242,.32)}
   .pill.hot{color:var(--green);background:rgba(61,220,151,.10);border-color:rgba(61,220,151,.32)}
   .pill.wait{color:var(--amber);background:rgba(240,192,90,.10);border-color:rgba(240,192,90,.30)}
-  .pill.no,.pill.failed{color:var(--red);background:rgba(240,112,90,.09);border-color:rgba(240,112,90,.30)}
+  .pill.no,.pill.failed,.pill.refus{color:var(--red);background:rgba(240,112,90,.09);border-color:rgba(240,112,90,.30)}
   .pill.todo{color:var(--muted);background:rgba(255,255,255,.03);border-color:var(--border)}
   .note{font-size:12px;color:var(--muted);margin-top:3px}
   .empty{padding:26px 14px;text-align:center;color:var(--dim);font-size:13.5px}
@@ -944,7 +944,7 @@ const DATA = {
       "niche": "",
       "status": "discussion",
       "sentAt": "2026-12-26T17:58:10.791Z",
-      "notes": "Reponse positive, veut tout savoir : reponse envoyee (app dans quelques semaines)"
+      "notes": "A remercie, relance envoyee : coordonnees promis a l'ouverture (ongles et cils a Tarbes)"
     },
     {
       "handle": "soleya_beauty04",
@@ -958,9 +958,9 @@ const DATA = {
       "handle": "justinebodel",
       "followers": 3163,
       "niche": "",
-      "status": "sent",
+      "status": "refus",
       "sentAt": "2026-12-26T17:58:10.791Z",
-      "notes": ""
+      "notes": "Refus : \"non pas du tout, ton compte n'a meme pas d'abonne\" - pas de relance"
     },
     {
       "handle": "booktok_lakestone",
@@ -1680,7 +1680,7 @@ const DATA = {
       "niche": "",
       "status": "discussion",
       "sentAt": "2026-12-26T21:17:45.143Z",
-      "notes": "Ancien refus, echange repris : vend de la lingerie, reponse envoyee"
+      "notes": "Deja accompagne, ne visualisait pas : explication envoyee (coach + collabs), lingerie"
     },
     {
       "handle": "justjennfitness",
@@ -1722,7 +1722,7 @@ const n = (k) => c.filter((x) => x.status === k).length;
 const total = c.length;
 const failed = n("failed");
 const sentOk = c.filter((x) => x.status && x.status !== "todo" && x.status !== "failed").length;
-const replies = c.filter((x) => ["reply", "hot", "wait", "no"].includes(x.status)).length;
+const replies = c.filter((x) => ["discussion", "reply", "hot", "wait", "no", "refus"].includes(x.status)).length;
 const hot = n("hot");
 const rate = sentOk ? Math.round((replies / sentOk) * 100) : 0;
 
@@ -1780,8 +1780,8 @@ document.getElementById("bars").innerHTML = barsSvg;
 document.getElementById("legend").innerHTML = STATUSES.map((s) => '<span><i style="background:' + s.color + '"></i>' + s.label + '</span>').join("");
 
 /* Liste, réponses et problèmes en premier */
-const ORDER = { reply: 0, hot: 1, wait: 2, no: 3, failed: 4, sent: 5, todo: 6 };
-const LABEL = { sent: "Envoyé", reply: "Réponse", hot: "Intéressé", wait: "En attente", no: "Pas intéressé", failed: "Non délivré", todo: "À faire" };
+const ORDER = { discussion: 0, reply: 0, hot: 1, wait: 2, no: 3, refus: 3, failed: 4, sent: 5, todo: 6 };
+const LABEL = { discussion: "En discussion", refus: "Refus", sent: "Envoyé", reply: "Réponse", hot: "Intéressé", wait: "En attente", no: "Pas intéressé", failed: "Non délivré", todo: "À faire" };
 if (total) {
   document.getElementById("empty").style.display = "none";
   const rows = c.slice().sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9));
