@@ -530,9 +530,9 @@ const DATA = {
       "handle": "hypogen.care",
       "followers": 3677,
       "niche": "",
-      "status": "sent",
+      "status": "failed",
       "sentAt": "2026-12-26T14:11:37.392Z",
-      "notes": ""
+      "notes": "Message non délivré : ce compte refuse les demandes de personnes qu'il ne suit pas"
     },
     {
       "handle": "leaa_ugc_",
@@ -546,9 +546,9 @@ const DATA = {
       "handle": "mm_maio",
       "followers": 1406,
       "niche": "",
-      "status": "sent",
+      "status": "failed",
       "sentAt": "2026-12-26T14:11:37.392Z",
-      "notes": ""
+      "notes": "Message non délivré : ce compte refuse les demandes de personnes qu'il ne suit pas"
     },
     {
       "handle": "jesseee.y",
@@ -583,7 +583,8 @@ const STAGES = [
   { key: "reply", label: "Réponse reçue", cls: "v" },
   { key: "hot",   label: "Intéressé",     cls: "g" },
   { key: "wait",  label: "En attente",    cls: "a" },
-  { key: "no",    label: "Pas intéressé", cls: "r" }
+  { key: "no",    label: "Pas intéressé", cls: "r" },
+  { key: "failed", label: "Non délivré", cls: "r" }
 ];
 
 const PILL = {
@@ -592,12 +593,13 @@ const PILL = {
   reply: { cls: "reply", label: "Réponse reçue" },
   hot:   { cls: "hot",   label: "Intéressé" },
   wait:  { cls: "wait",  label: "En attente" },
-  no:    { cls: "no",    label: "Pas intéressé" }
+  no:    { cls: "no",    label: "Pas intéressé" },
+  failed: { cls: "no",   label: "Non délivré" }
 };
 
 const c = DATA.creators || [];
 const n = k => c.filter(x => x.status === k).length;
-const sent = c.filter(x => x.status && x.status !== "todo").length;
+const sent = c.filter(x => x.status && x.status !== "todo" && x.status !== "failed").length;
 const replies = c.filter(x => ["reply","hot","no","wait"].includes(x.status)).length;
 const hot = n("hot");
 const rate = sent ? Math.round((replies / sent) * 100) : 0;
