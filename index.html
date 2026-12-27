@@ -1713,86 +1713,288 @@ const DATA = {
       "status": "sent",
       "sentAt": "2026-12-26T21:19:37.578Z",
       "notes": ""
-    }
-  ]
-};
-
-const c = DATA.creators || [];
-const n = (k) => c.filter((x) => x.status === k).length;
-const total = c.length;
-const failed = n("failed");
-const sentOk = c.filter((x) => x.status && x.status !== "todo" && x.status !== "failed").length;
-const replies = c.filter((x) => ["discussion", "reply", "hot", "wait", "no", "refus"].includes(x.status)).length;
-const hot = n("hot");
-const rate = sentOk ? Math.round((replies / sentOk) * 100) : 0;
-
-document.getElementById("updated").textContent = "Mis à jour : " + (DATA.updatedAt || "—");
-
-document.getElementById("kpis").innerHTML = [
-  { lab: "DM envoyés", val: sentOk, cls: "blue", hint: "messages partis" },
-  { lab: "Non délivrés", val: failed, cls: "red", hint: "comptes fermés aux inconnus" },
-  { lab: "Réponses", val: replies, cls: "violet", hint: rate + " % des envois" },
-  { lab: "Intéressés", val: hot, cls: "green", hint: "prêts à discuter" }
-].map((k) => '<div class="kpi"><div class="lab">' + k.lab + '</div><div class="val ' + k.cls + '">' + k.val + '</div><div class="hint">' + k.hint + '</div></div>').join("");
-
-/* Entonnoir : 4 étapes, largeur proportionnelle */
-function funnel() {
-  const steps = [
-    { label: "Contactés", val: total, color: "#7c9eff" },
-    { label: "Délivrés", val: sentOk, color: "#7c9eff" },
-    { label: "Réponses", val: replies, color: "#b48cf2" },
-    { label: "Intéressés", val: hot, color: "#3ddc97" }
-  ];
-  const max = Math.max(steps[0].val, 1);
-  const rowH = 30, gap = 4, w = 320, left = 78, right = 26;
-  let svg = "";
-  steps.forEach((s, i) => {
-    const y = i * (rowH + gap) + 2;
-    const bw = Math.max(3, Math.round((s.val / max) * (w - left - right)));
-    svg += '<text x="0" y="' + (y + 19) + '" fill="#9aa4b2" font-size="12" font-family="inherit">' + s.label + '</text>';
-    svg += '<rect x="' + left + '" y="' + y + '" width="' + bw + '" height="' + rowH + '" rx="7" fill="' + s.color + '" opacity="' + (i === 0 ? 0.35 : 0.85) + '"></rect>';
-    svg += '<text x="' + (w - 2) + '" y="' + (y + 19) + '" fill="#eef1f5" font-size="12.5" font-weight="700" text-anchor="end" font-family="inherit">' + s.val + '</text>';
-  });
-  return svg;
-}
-document.getElementById("funnel").innerHTML = funnel();
-
-/* Barres par statut, avec légende */
-const STATUSES = [
-  { key: "sent", label: "DM envoyé", color: "#7c9eff" },
-  { key: "reply", label: "Réponse reçue", color: "#b48cf2" },
-  { key: "hot", label: "Intéressé", color: "#3ddc97" },
-  { key: "wait", label: "En attente", color: "#f0c05a" },
-  { key: "no", label: "Pas intéressé", color: "#f0705a" },
-  { key: "failed", label: "Non délivré", color: "#8a4b42" }
-];
-const maxBar = Math.max.apply(null, STATUSES.map((s) => n(s.key)).concat([1]));
-let barsSvg = "";
-STATUSES.forEach((s, i) => {
-  const v = n(s.key);
-  const y = i * 24 + 4;
-  const bw = Math.round((v / maxBar) * 168);
-  barsSvg += '<text x="0" y="' + (y + 13) + '" fill="#9aa4b2" font-size="11.5" font-family="inherit">' + s.label + '</text>';
-  barsSvg += '<rect x="118" y="' + y + '" width="' + Math.max(v ? 3 : 0, bw) + '" height="16" rx="5" fill="' + s.color + '"></rect>';
-  barsSvg += '<text x="318" y="' + (y + 13) + '" fill="#eef1f5" font-size="12" font-weight="700" text-anchor="end" font-family="inherit">' + v + '</text>';
-});
-document.getElementById("bars").innerHTML = barsSvg;
-document.getElementById("legend").innerHTML = STATUSES.map((s) => '<span><i style="background:' + s.color + '"></i>' + s.label + '</span>').join("");
-
-/* Liste, réponses et problèmes en premier */
-const ORDER = { discussion: 0, reply: 0, hot: 1, wait: 2, no: 3, refus: 3, failed: 4, sent: 5, todo: 6 };
-const LABEL = { discussion: "En discussion", refus: "Refus", sent: "Envoyé", reply: "Réponse", hot: "Intéressé", wait: "En attente", no: "Pas intéressé", failed: "Non délivré", todo: "À faire" };
-if (total) {
-  document.getElementById("empty").style.display = "none";
-  const rows = c.slice().sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9));
-  document.getElementById("list").innerHTML = rows.map((x) => {
-    const st = x.status || "todo";
-    const handle = (x.handle || "").replace(/^@/, "");
-    const link = handle ? '<a href="https://www.instagram.com/' + handle + '/" target="_blank" rel="noopener">@' + handle + '</a>' : "—";
-    const fol = x.followers ? (x.followers >= 1000 ? Math.round(x.followers / 100) / 10 + "k" : x.followers) : "—";
-    return '<li class="row"><div class="who"><div class="h">' + link + '</div><div class="f">' + fol + ' abonnés</div>' + (x.notes ? '<div class="note">' + x.notes + '</div>' : '') + '</div><span class="pill ' + st + '">' + (LABEL[st] || st) + '</span></li>';
-  }).join("");
-}
-</script>
-</body>
-</html>
+    },
+    {
+      "handle": "antoine_hybrid",
+      "followers": 6610,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:07:26.000Z",
+      "notes": "deja contacte (fil existant, non renvoye)"
+    },
+    {
+      "handle": "charlespoujade",
+      "followers": 352000,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:07:26.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "brentrichard_",
+      "followers": 280000,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:07:26.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "greyson_fedosky",
+      "followers": 33100,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:07:26.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "davfit_coach_sportif",
+      "followers": 2400000,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:08:36.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "antoinebm",
+      "followers": 101000,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:08:36.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "cococoach.off",
+      "followers": 40600,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:08:36.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "fabien_loaec",
+      "followers": 88700,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:08:36.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "lucas_dubos",
+      "followers": 19300,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:09:45.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "jun_yuh",
+      "followers": 5300000,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:09:45.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "sebastien_billard",
+      "followers": 10000,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:09:45.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "papainshape",
+      "followers": 41800,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:09:45.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "daveharvey17",
+      "followers": 49500,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:10:39.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "simonjohnsonfitness",
+      "followers": 249000,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:10:39.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "fitdistance_app",
+      "followers": 4104,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:10:39.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "raphaelgendron_",
+      "followers": 124,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:11:37.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "gonepiece.tcg",
+      "followers": 2719,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:11:37.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "alex.vlog2",
+      "followers": 31700,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:11:37.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "pascal__sacha",
+      "followers": 2565,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:12:25.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "fitwithmaila",
+      "followers": 4167,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:12:25.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "samsamsensen",
+      "followers": 3189,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:12:25.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "lappartfitness_operapradel",
+      "followers": 620,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:13:18.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "baptistecoachsportiflyon",
+      "followers": 708,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:13:18.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "nathan.c2rn",
+      "followers": 3930,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:13:18.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "abd.lah69",
+      "followers": 77,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:13:18.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "armaofficiel_clip",
+      "followers": 2066,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:14:11.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "fit.to.perform",
+      "followers": 306,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:14:11.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "alfredrtc",
+      "followers": 2612,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:14:11.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "gnlzc",
+      "followers": 3199,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:14:11.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "lagrangesociety",
+      "followers": 4027,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:15:05.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "clara.simply",
+      "followers": 445,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:15:05.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "cha_dance_fit",
+      "followers": 2845,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:15:05.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "lyonpimprenelle",
+      "followers": 8323,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:15:05.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "leawellnesss",
+      "followers": 71300,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:15:58.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "charlottedrch",
+      "followers": 1060,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:15:58.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "time_to_finisher",
+      "followers": 2861,
+      "niche": "",
