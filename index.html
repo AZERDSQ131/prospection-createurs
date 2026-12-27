@@ -1472,7 +1472,7 @@ const DATA = {
       "niche": "UGC deco, spooky gaming & pop culture",
       "status": "discussion",
       "sentAt": "2026-12-26T21:05:56.443Z",
-      "notes": "3 questions (gratuit, comme Youdji) : repondu oui, coach contenu + collabs. Puis DM bugge, redemande : renvoye en clair. Place gardee, lien a l'ouverture"
+      "notes": "Dit ne pas avoir 1 000 abonnes : repondu seuil de 1 000-50 000, place gardee, lien a l'ouverture, acces a 1 000"
     },
     {
       "handle": "jelena_massotherapeute",
@@ -1998,3 +1998,105 @@ const DATA = {
       "handle": "time_to_finisher",
       "followers": 2861,
       "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:16:52.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "antoineblanco99",
+      "followers": 192000,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:16:52.000Z",
+      "notes": ""
+    },
+    {
+      "handle": "jonas.bchltz",
+      "followers": 142000,
+      "niche": "",
+      "status": "sent",
+      "sentAt": "2026-12-27T07:16:52.000Z",
+      "notes": ""
+    }
+  ]
+};
+
+const c = DATA.creators || [];
+const n = (k) => c.filter((x) => x.status === k).length;
+const total = c.length;
+const failed = n("failed");
+const sentOk = c.filter((x) => x.status && x.status !== "todo" && x.status !== "failed").length;
+const replies = c.filter((x) => ["discussion", "reply", "hot", "wait", "no", "refus"].includes(x.status)).length;
+const hot = n("hot");
+const rate = sentOk ? Math.round((replies / sentOk) * 100) : 0;
+
+document.getElementById("updated").textContent = "Mis à jour : " + (DATA.updatedAt || "—");
+
+document.getElementById("kpis").innerHTML = [
+  { lab: "DM envoyés", val: sentOk, cls: "blue", hint: "messages partis" },
+  { lab: "Non délivrés", val: failed, cls: "red", hint: "comptes fermés aux inconnus" },
+  { lab: "Réponses", val: replies, cls: "violet", hint: rate + " % des envois" },
+  { lab: "Intéressés", val: hot, cls: "green", hint: "prêts à discuter" }
+].map((k) => '<div class="kpi"><div class="lab">' + k.lab + '</div><div class="val ' + k.cls + '">' + k.val + '</div><div class="hint">' + k.hint + '</div></div>').join("");
+
+/* Entonnoir : 4 étapes, largeur proportionnelle */
+function funnel() {
+  const steps = [
+    { label: "Contactés", val: total, color: "#7c9eff" },
+    { label: "Délivrés", val: sentOk, color: "#7c9eff" },
+    { label: "Réponses", val: replies, color: "#b48cf2" },
+    { label: "Intéressés", val: hot, color: "#3ddc97" }
+  ];
+  const max = Math.max(steps[0].val, 1);
+  const rowH = 30, gap = 4, w = 320, left = 78, right = 26;
+  let svg = "";
+  steps.forEach((s, i) => {
+    const y = i * (rowH + gap) + 2;
+    const bw = Math.max(3, Math.round((s.val / max) * (w - left - right)));
+    svg += '<text x="0" y="' + (y + 19) + '" fill="#9aa4b2" font-size="12" font-family="inherit">' + s.label + '</text>';
+    svg += '<rect x="' + left + '" y="' + y + '" width="' + bw + '" height="' + rowH + '" rx="7" fill="' + s.color + '" opacity="' + (i === 0 ? 0.35 : 0.85) + '"></rect>';
+    svg += '<text x="' + (w - 2) + '" y="' + (y + 19) + '" fill="#eef1f5" font-size="12.5" font-weight="700" text-anchor="end" font-family="inherit">' + s.val + '</text>';
+  });
+  return svg;
+}
+document.getElementById("funnel").innerHTML = funnel();
+
+/* Barres par statut, avec légende */
+const STATUSES = [
+  { key: "sent", label: "DM envoyé", color: "#7c9eff" },
+  { key: "reply", label: "Réponse reçue", color: "#b48cf2" },
+  { key: "hot", label: "Intéressé", color: "#3ddc97" },
+  { key: "wait", label: "En attente", color: "#f0c05a" },
+  { key: "no", label: "Pas intéressé", color: "#f0705a" },
+  { key: "failed", label: "Non délivré", color: "#8a4b42" }
+];
+const maxBar = Math.max.apply(null, STATUSES.map((s) => n(s.key)).concat([1]));
+let barsSvg = "";
+STATUSES.forEach((s, i) => {
+  const v = n(s.key);
+  const y = i * 24 + 4;
+  const bw = Math.round((v / maxBar) * 168);
+  barsSvg += '<text x="0" y="' + (y + 13) + '" fill="#9aa4b2" font-size="11.5" font-family="inherit">' + s.label + '</text>';
+  barsSvg += '<rect x="118" y="' + y + '" width="' + Math.max(v ? 3 : 0, bw) + '" height="16" rx="5" fill="' + s.color + '"></rect>';
+  barsSvg += '<text x="318" y="' + (y + 13) + '" fill="#eef1f5" font-size="12" font-weight="700" text-anchor="end" font-family="inherit">' + v + '</text>';
+});
+document.getElementById("bars").innerHTML = barsSvg;
+document.getElementById("legend").innerHTML = STATUSES.map((s) => '<span><i style="background:' + s.color + '"></i>' + s.label + '</span>').join("");
+
+/* Liste, réponses et problèmes en premier */
+const ORDER = { discussion: 0, reply: 0, hot: 1, wait: 2, no: 3, refus: 3, failed: 4, sent: 5, todo: 6 };
+const LABEL = { discussion: "En discussion", refus: "Refus", sent: "Envoyé", reply: "Réponse", hot: "Intéressé", wait: "En attente", no: "Pas intéressé", failed: "Non délivré", todo: "À faire" };
+if (total) {
+  document.getElementById("empty").style.display = "none";
+  const rows = c.slice().sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9));
+  document.getElementById("list").innerHTML = rows.map((x) => {
+    const st = x.status || "todo";
+    const handle = (x.handle || "").replace(/^@/, "");
+    const link = handle ? '<a href="https://www.instagram.com/' + handle + '/" target="_blank" rel="noopener">@' + handle + '</a>' : "—";
+    const fol = x.followers ? (x.followers >= 1000 ? Math.round(x.followers / 100) / 10 + "k" : x.followers) : "—";
+    return '<li class="row"><div class="who"><div class="h">' + link + '</div><div class="f">' + fol + ' abonnés</div>' + (x.notes ? '<div class="note">' + x.notes + '</div>' : '') + '</div><span class="pill ' + st + '">' + (LABEL[st] || st) + '</span></li>';
+  }).join("");
+}
+</script>
+</body>
+</html>
